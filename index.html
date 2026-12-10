@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b0908" />
-  <title>Portal Facturación AD — Acceso</title>
+  <title>Portal Facturación AD — Ejecutivo</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="bg-dark">
@@ -134,19 +134,19 @@
     </section>
   </main>
 
-  <!-- PANEL PRINCIPAL POST-LOGIN CON 3 VISTAS POR PERFIL -->
+  <!-- PANEL PRINCIPAL POST-LOGIN (PERFIL EJECUTIVO) -->
   <section id="dashboard-view" class="dashboard-layout hidden" style="display: none;">
     <header class="topbar">
       <div class="topbar-brand">
         <span class="brand-dot"></span>
         <h1>Portal Operativo</h1>
-        <span id="topbar-module-badge" class="module-pill">Supervisor</span>
+        <span id="topbar-module-badge" class="module-pill">Ejecutivo</span>
       </div>
       <div class="topbar-user">
         <img id="user-avatar" class="user-avatar hidden" style="display: none;" alt="" />
         <div class="user-meta">
           <span id="user-name-display" class="user-name">Usuario</span>
-          <span id="user-role-display" class="user-role">Perfil: Supervisor</span>
+          <span id="user-role-display" class="user-role">Perfil: Ejecutivo</span>
         </div>
         <button id="btn-logout" class="btn-outline" type="button">Cerrar sesión</button>
       </div>
@@ -157,7 +157,7 @@
         <div>
           <h2>Bienvenido, <span id="welcome-name">Usuario</span></h2>
           <p id="welcome-email">Sesión iniciada correctamente en facturacion-ad.</p>
-          <p id="welcome-role-detail" class="role-caption">Perfil activo: Supervisor</p>
+          <p id="welcome-role-detail" class="role-caption">Perfil activo: Ejecutivo</p>
         </div>
         <div class="brand-chips" aria-label="Marcas del portafolio">
           <span>Estee Lauder</span>
@@ -172,260 +172,88 @@
 
       <p id="portal-feedback" class="portal-feedback" aria-live="polite"></p>
 
-      <!-- =====================================
-           PANTALLA 1: SUPERVISOR
-           ===================================== -->
-      <section id="view-supervisor" class="role-panel hidden" style="display: none;">
-        <div class="panel-grid">
-          <article class="panel-card">
-            <h3>Programar Evento y Precios</h3>
-            <p class="panel-desc">Sube la planeación de eventos, precios y asigna al personal contratado.</p>
-
-            <form id="form-supervisor-event" class="module-form">
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label for="sup-brand">Marca</label>
-                  <div class="select-wrapper">
-                    <select id="sup-brand" class="form-select" required>
-                      <option value="Estee Lauder">Estee Lauder</option>
-                      <option value="Clinique">Clinique</option>
-                      <option value="La mer">La mer</option>
-                      <option value="Fragancias">Fragancias</option>
-                      <option value="Kilian">Kilian</option>
-                      <option value="Le labo">Le labo</option>
-                      <option value="Tomford">Tomford</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="form-group">
-                  <label for="sup-store">Tienda / Cadena</label>
-                  <div class="select-wrapper">
-                    <select id="sup-store" class="form-select" required>
-                      <option value="Costco">Costco</option>
-                      <option value="Walmart">Walmart</option>
-                      <option value="La comer">La comer</option>
-                      <option value="Soriana">Soriana</option>
-                      <option value="Liverpool">Liverpool</option>
-                      <option value="Palacio de hierro">Palacio de hierro</option>
-                      <option value="HEB">HEB</option>
-                      <option value="Casa ley">Casa ley</option>
-                      <option value="Chedraui">Chedraui</option>
-                      <option value="City Market">City Market</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="sup-event-title">Nombre del evento o planeación</label>
-                <input type="text" id="sup-event-title" placeholder="Ej. Activación Fragancias Buen Fin" required />
-              </div>
-
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label for="sup-event-date">Fecha programada</label>
-                  <input type="date" id="sup-event-date" required />
-                </div>
-
-                <div class="form-group">
-                  <label for="sup-price">Precio / Presupuesto (MXN)</label>
-                  <input type="number" id="sup-price" min="0" step="0.01" placeholder="Ej. 15000" required />
-                </div>
-              </div>
-
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label for="sup-staff-name">Persona contratada</label>
-                  <input type="text" id="sup-staff-name" placeholder="Nombre del promotor / asesor" required />
-                </div>
-
-                <div class="form-group">
-                  <label for="sup-staff-phone">WhatsApp persona contratada</label>
-                  <input type="tel" id="sup-staff-phone" placeholder="Ej. 5512345678" required />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="sup-plan-notes">Detalles de planeación y precios</label>
-                <textarea id="sup-plan-notes" class="form-textarea" rows="3" placeholder="SKUs, precios promocionales, horarios o indicaciones..." required></textarea>
-              </div>
-
-              <button type="submit" id="btn-save-event" class="btn-gold">
-                <span>Guardar Planeación y Evento</span>
-                <span class="btn-arrow" aria-hidden="true">→</span>
-              </button>
-            </form>
-          </article>
-
-          <article class="panel-card">
-            <h3>Eventos y Planeaciones Programadas</h3>
-            <p class="panel-desc">Registro en tiempo real disponible para verificación ejecutiva.</p>
-            <div id="supervisor-events-list" class="items-stack"></div>
-          </article>
+      <!-- SECCIÓN 1: PORTALES DE FACTURACIÓN ELECTRÓNICA -->
+      <section class="panel-card exec-portals-card">
+        <span class="section-eyebrow">ACCESO DIRECTO</span>
+        <div class="portals-heading-row">
+          <div>
+            <h3>Portales de Facturación Electrónica</h3>
+            <p class="panel-desc">Selecciona la cadena donde se generó el ticket para emitir la factura.</p>
+          </div>
         </div>
+        <div id="invoice-portals-grid" class="portals-strip"></div>
       </section>
 
-      <!-- =====================================
-           PANTALLA 2: EJECUTIVO
-           ===================================== -->
-      <section id="view-executive" class="role-panel hidden" style="display: none;">
-        <div class="panel-card">
-          <div class="card-header-flex">
-            <div>
-              <h3>Portales de Facturación</h3>
-              <p class="panel-desc">Acceso directo a las plataformas de facturación por cadena.</p>
+      <!-- SECCIÓN 2: VERIFICACIÓN DE PLANEACIÓN, WHATSAPP Y FACTURAS -->
+      <section id="view-executive" class="panel-card exec-planning-card">
+        <div class="planning-header-row">
+          <div>
+            <h3>Verificación de Planeación, WhatsApp y Facturas</h3>
+            <p class="panel-desc">Envía la planeación por WhatsApp, descarga tickets y sube facturas para descarga.</p>
+          </div>
+
+          <div class="filter-control">
+            <label for="exec-brand-filter" class="sr-only">Filtrar por marca</label>
+            <div class="select-wrapper">
+              <select id="exec-brand-filter" class="form-select compact-select">
+                <option value="TODAS">Todas las marcas (7)</option>
+                <option value="Estee Lauder">Estee Lauder</option>
+                <option value="Clinique">Clinique</option>
+                <option value="La mer">La mer</option>
+                <option value="Fragancias">Fragancias</option>
+                <option value="Kilian">Kilian</option>
+                <option value="Le labo">Le labo</option>
+                <option value="Tomford">Tomford</option>
+              </select>
             </div>
           </div>
-          <div id="invoice-portals-grid" class="portals-grid"></div>
         </div>
 
-        <div class="panel-grid">
-          <article class="panel-card">
-            <h3>Planeaciones del Supervisor y WhatsApp</h3>
-            <p class="panel-desc">Verifica la planeación, envía el resumen por WhatsApp a la persona contratada y sube la factura.</p>
-            <div id="executive-events-list" class="items-stack"></div>
-          </article>
-
-          <article class="panel-card">
-            <h3>Tickets del Caunter Manager y Facturas</h3>
-            <p class="panel-desc">Consulta los tickets subidos, adjunta o registra facturas para descarga y envía por WhatsApp.</p>
-
-            <form id="form-executive-invoice" class="module-form compact-form">
-              <div class="form-group">
-                <label for="exec-event-select">Vincular a evento programado (opcional)</label>
-                <div class="select-wrapper">
-                  <select id="exec-event-select" class="form-select">
-                    <option value="">— Seleccionar evento —</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label for="exec-folio">Folio o referencia de factura</label>
-                  <input type="text" id="exec-folio" placeholder="Ej. FAC-2026-089" required />
-                </div>
-
-                <div class="form-group">
-                  <label for="exec-amount">Monto facturado (MXN)</label>
-                  <input type="number" id="exec-amount" min="0" step="0.01" placeholder="Ej. 15000" required />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="exec-file-input">Archivo de factura (PDF, XML o imagen)</label>
-                <input type="file" id="exec-file-input" class="form-file" accept=".pdf,.xml,image/*" />
-              </div>
-
-              <div class="form-group">
-                <label for="exec-invoice-url">Enlace o descarga de factura (opcional)</label>
-                <input type="url" id="exec-invoice-url" placeholder="https://..." />
-              </div>
-
-              <button type="submit" id="btn-upload-invoice" class="btn-gold">
-                <span>Publicar Factura para Descarga</span>
-                <span class="btn-arrow" aria-hidden="true">→</span>
-              </button>
-            </form>
-
-            <div class="subsection-divider">Tickets reportados por Caunter Manager</div>
-            <div id="executive-tickets-list" class="items-stack"></div>
-
-            <div class="subsection-divider">Facturas disponibles para descarga</div>
-            <div id="executive-invoices-list" class="items-stack"></div>
-          </article>
-        </div>
-      </section>
-
-      <!-- =====================================
-           PANTALLA 3: CAUNTER MANAGER
-           ===================================== -->
-      <section id="view-counter" class="role-panel hidden" style="display: none;">
-        <div class="panel-grid">
-          <article class="panel-card">
-            <h3>Subir Ticket para Facturación</h3>
-            <p class="panel-desc">Registra tu ticket con marca, tienda y monto para que el Ejecutivo emita la factura.</p>
-
-            <form id="form-counter-ticket" class="module-form">
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label for="cm-brand">Marca</label>
-                  <div class="select-wrapper">
-                    <select id="cm-brand" class="form-select" required>
-                      <option value="Estee Lauder">Estee Lauder</option>
-                      <option value="Clinique">Clinique</option>
-                      <option value="La mer">La mer</option>
-                      <option value="Fragancias">Fragancias</option>
-                      <option value="Kilian">Kilian</option>
-                      <option value="Le labo">Le labo</option>
-                      <option value="Tomford">Tomford</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="form-group">
-                  <label for="cm-store">Tienda / Cadena</label>
-                  <div class="select-wrapper">
-                    <select id="cm-store" class="form-select" required>
-                      <option value="Costco">Costco</option>
-                      <option value="Walmart">Walmart</option>
-                      <option value="La comer">La comer</option>
-                      <option value="Soriana">Soriana</option>
-                      <option value="Liverpool">Liverpool</option>
-                      <option value="Palacio de hierro">Palacio de hierro</option>
-                      <option value="HEB">HEB</option>
-                      <option value="Casa ley">Casa ley</option>
-                      <option value="Chedraui">Chedraui</option>
-                      <option value="City Market">City Market</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label for="cm-ticket-folio">Número de ticket</label>
-                  <input type="text" id="cm-ticket-folio" placeholder="Ej. TCK-45821" required />
-                </div>
-
-                <div class="form-group">
-                  <label for="cm-ticket-amount">Importe del ticket (MXN)</label>
-                  <input type="number" id="cm-ticket-amount" min="0" step="0.01" placeholder="Ej. 3450.00" required />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="cm-ticket-file">Foto o PDF del ticket</label>
-                <input type="file" id="cm-ticket-file" class="form-file" accept="image/*,.pdf" />
-              </div>
-
-              <div class="form-group">
-                <label for="cm-ticket-notes">Observaciones del counter</label>
-                <textarea id="cm-ticket-notes" class="form-textarea" rows="2" placeholder="Sucursal, turno o datos fiscales..."></textarea>
-              </div>
-
-              <button type="submit" id="btn-submit-ticket" class="btn-gold">
-                <span>Enviar Ticket a Ejecutivo</span>
-                <span class="btn-arrow" aria-hidden="true">→</span>
-              </button>
-            </form>
-          </article>
-
-          <article class="panel-card">
-            <h3>Mis Tickets y Facturas Emitidas</h3>
-            <p class="panel-desc">Revisa el estado de tus tickets y descarga las facturas emitidas por el Ejecutivo.</p>
-
-            <div class="subsection-divider">Tickets enviados</div>
-            <div id="counter-tickets-list" class="items-stack"></div>
-
-            <div class="subsection-divider">Facturas listas para descargar</div>
-            <div id="counter-invoices-list" class="items-stack"></div>
-          </article>
-        </div>
+        <div id="executive-events-grid" class="planning-cards-grid"></div>
       </section>
     </div>
   </section>
+
+  <!-- MODAL PARA SUBIR FACTURA A UNA PLANEACIÓN -->
+  <div id="invoice-modal" class="modal-backdrop hidden" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="modal-invoice-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-invoice-title">Subir Factura para Descarga</h3>
+          <p id="modal-invoice-subtitle" class="panel-desc">Evento seleccionado</p>
+        </div>
+        <button type="button" id="btn-close-modal" class="btn-outline">Cerrar</button>
+      </div>
+
+      <form id="form-modal-invoice" class="module-form">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="modal-folio">Folio de factura</label>
+            <input type="text" id="modal-folio" placeholder="Ej. FAC-2026-101" required />
+          </div>
+          <div class="form-group">
+            <label for="modal-amount">Monto facturado (MXN)</label>
+            <input type="number" id="modal-amount" min="0" step="0.01" placeholder="Ej. 20000" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-file">Archivo de factura (PDF, XML o imagen)</label>
+          <input type="file" id="modal-file" class="form-file" accept=".pdf,.xml,image/*" />
+        </div>
+
+        <div class="form-group">
+          <label for="modal-url">Enlace directo de factura (opcional)</label>
+          <input type="url" id="modal-url" placeholder="https://..." />
+        </div>
+
+        <button type="submit" id="btn-submit-modal-invoice" class="btn-gold">
+          <span>Guardar y Habilitar Descarga</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </button>
+      </form>
+    </div>
+  </div>
 
   <script type="module" src="./app.js"></script>
 </body>
