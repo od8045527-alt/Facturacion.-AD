@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b0908" />
   <title>Portal Operativo — Acceso</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
-<body>
+<body class="bg-dark">
   <!-- PANTALLA DE CARGA ANIMADA -->
   <div id="splash-screen" class="splash-screen">
     <video id="splash-video" class="splash-video" autoplay muted playsinline preload="auto">
-      <source src="gemini_generated_video_4861f8c2.mp4" type="video/mp4" />
+      <source src="./gemini_generated_video_4861f8c2.mp4" type="video/mp4" />
     </video>
     <div class="splash-overlay">
       <div class="progress-wrapper">
@@ -28,10 +28,10 @@
   </div>
 
   <!-- VISTA DE INICIO DE SESIÓN Y REGISTRO -->
-  <main id="auth-view" class="auth-layout hidden">
+  <main id="auth-view" class="auth-layout">
     <section class="auth-visual">
       <video class="auth-bg-video" autoplay muted loop playsinline>
-        <source src="gemini_generated_video_4861f8c2.mp4" type="video/mp4" />
+        <source src="./gemini_generated_video_4861f8c2.mp4" type="video/mp4" />
       </video>
       <div class="auth-visual-caption">
         <span class="brand-tag">ESTÉE LAUDER COMPANIES</span>
@@ -80,7 +80,7 @@
         </form>
 
         <!-- REGISTRO DE USUARIO -->
-        <form id="form-register" class="auth-form hidden">
+        <form id="form-register" class="auth-form hidden" style="display: none;">
           <div class="form-group">
             <label for="reg-name">Nombre completo</label>
             <input type="text" id="reg-name" placeholder="Ej. Angel Delgado" required />
@@ -117,14 +117,14 @@
   </main>
 
   <!-- PANEL PRINCIPAL POST-LOGIN -->
-  <section id="dashboard-view" class="dashboard-layout hidden">
+  <section id="dashboard-view" class="dashboard-layout hidden" style="display: none;">
     <header class="topbar">
       <div class="topbar-brand">
         <span class="brand-dot"></span>
         <h1>Portal Operativo</h1>
       </div>
       <div class="topbar-user">
-        <img id="user-avatar" class="user-avatar hidden" alt="Foto de perfil" />
+        <img id="user-avatar" class="user-avatar hidden" style="display: none;" alt="" />
         <div class="user-meta">
           <span id="user-name-display" class="user-name">Usuario</span>
           <span id="user-role-display" class="user-role">Rol: usuario</span>
@@ -141,6 +141,6 @@
     </div>
   </section>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
