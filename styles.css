@@ -44,7 +44,7 @@ body.bg-dark {
 }
 
 /* =========================================
-   PANTALLA DE CARGA COMPACTA Y LIMPIA
+   PANTALLA DE CARGA SIN RECORTE LATERAL
    ========================================= */
 .splash-screen {
   position: fixed;
@@ -77,8 +77,8 @@ body.bg-dark {
   inset: 0;
   background: linear-gradient(
     to top,
-    rgba(11, 9, 8, 0.88) 0%,
-    rgba(11, 9, 8, 0.25) 26%,
+    rgba(11, 9, 8, 0.92) 0%,
+    rgba(11, 9, 8, 0.25) 28%,
     transparent 55%
   );
   pointer-events: none;
@@ -92,7 +92,7 @@ body.bg-dark {
   margin-bottom: 0.75rem;
   padding: 0.85rem 1.05rem;
   border-radius: 12px;
-  background-color: rgba(20, 17, 15, 0.76);
+  background-color: rgba(20, 17, 15, 0.8);
   border: 1px solid rgba(212, 175, 55, 0.25);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -172,7 +172,7 @@ body.bg-dark {
 }
 
 /* =========================================
-   AUTH LAYOUT CON ESPACIO AMPLIO PARA EL VIDEO
+   AUTH LAYOUT
    ========================================= */
 .auth-layout {
   display: grid;
@@ -647,6 +647,39 @@ input:-webkit-autofill:focus {
    RESPONSIVO MÓVIL Y TABLET
    ========================================= */
 @media (max-width: 960px) {
+  .splash-screen {
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .splash-video {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    border-radius: 14px;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+  }
+
+  .splash-vignette {
+    display: none;
+  }
+
+  .splash-hud {
+    position: fixed;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    width: auto;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 0.8rem 0.95rem;
+    border-radius: 12px;
+  }
+
   .auth-layout {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
@@ -654,11 +687,16 @@ input:-webkit-autofill:focus {
   }
 
   .auth-visual {
-    min-height: 44dvh;
-    max-height: 420px;
-    padding: 1.35rem 1.25rem;
+    min-height: 215px;
+    max-height: 260px;
+    padding: 1.15rem 1.25rem;
     border-right: none;
     border-bottom: 1px solid var(--border);
+  }
+
+  .auth-bg-video {
+    object-fit: cover;
+    object-position: center 42%;
   }
 
   .auth-visual-caption {
@@ -671,12 +709,12 @@ input:-webkit-autofill:focus {
   }
 
   .auth-visual-caption h2 {
-    font-size: 1.2rem;
+    font-size: 1.18rem;
     margin-bottom: 0.2rem;
   }
 
   .auth-visual-caption p {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     line-height: 1.35;
   }
 
@@ -693,17 +731,6 @@ input:-webkit-autofill:focus {
 }
 
 @media (max-width: 480px) {
-  .splash-screen {
-    padding: 0.85rem;
-  }
-
-  .splash-hud {
-    max-width: 100%;
-    margin-bottom: 0.35rem;
-    padding: 0.75rem 0.9rem;
-    border-radius: 10px;
-  }
-
   .splash-kicker {
     font-size: 0.6rem;
     letter-spacing: 0.1em;
@@ -716,7 +743,7 @@ input:-webkit-autofill:focus {
   }
 
   .auth-visual {
-    min-height: 40dvh;
+    min-height: 190px;
     padding: 1rem;
   }
 
