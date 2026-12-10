@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0908" />
+  <title>Portal Operativo — Acceso</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- PANTALLA DE CARGA ANIMADA -->
+  <div id="splash-screen" class="splash-screen">
+    <video id="splash-video" class="splash-video" autoplay muted playsinline preload="auto">
+      <source src="gemini_generated_video_4861f8c2.mp4" type="video/mp4" />
+    </video>
+    <div class="splash-overlay">
+      <div class="progress-wrapper">
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progress-label">Cargando portal...</span>
+          <span id="progress-percent">0%</span>
+        </div>
+      </div>
+      <button id="btn-skip-intro" class="btn-skip" type="button">Entrar al portal</button>
+    </div>
+  </div>
+
+  <!-- VISTA DE INICIO DE SESIÓN Y REGISTRO -->
+  <main id="auth-view" class="auth-layout hidden">
+    <section class="auth-visual">
+      <video class="auth-bg-video" autoplay muted loop playsinline>
+        <source src="gemini_generated_video_4861f8c2.mp4" type="video/mp4" />
+      </video>
+      <div class="auth-visual-caption">
+        <span class="brand-tag">ESTÉE LAUDER COMPANIES</span>
+        <h2>Gestión Operativa y Portal Corporativo</h2>
+        <p>Accede con tu correo y contraseña o usa tu cuenta de Google en un solo paso.</p>
+      </div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-header">
+          <h1 id="auth-title">Iniciar Sesión</h1>
+          <p id="auth-subtitle">Ingresa tus credenciales para acceder al sistema.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button id="tab-login" class="tab-btn active" type="button">Iniciar Sesión</button>
+          <button id="tab-register" class="tab-btn" type="button">Crear Cuenta</button>
+        </div>
+
+        <!-- INICIAR SESIÓN -->
+        <form id="form-login" class="auth-form">
+          <div class="form-group">
+            <label for="login-email">Correo electrónico</label>
+            <input type="email" id="login-email" placeholder="nombre@empresa.com" required />
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Contraseña</label>
+            <input type="password" id="login-password" placeholder="••••••••" required />
+          </div>
+
+          <button type="submit" id="btn-login-submit" class="btn-gold">Iniciar Sesión</button>
+
+          <div class="divider"><span>o continúa con</span></div>
+
+          <button type="button" id="btn-google-login" class="btn-google">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            <span>Continuar con Google</span>
+          </button>
+        </form>
+
+        <!-- REGISTRO DE USUARIO -->
+        <form id="form-register" class="auth-form hidden">
+          <div class="form-group">
+            <label for="reg-name">Nombre completo</label>
+            <input type="text" id="reg-name" placeholder="Ej. Angel Delgado" required />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-email">Correo electrónico</label>
+            <input type="email" id="reg-email" placeholder="nombre@empresa.com" required />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-password">Contraseña (mínimo 6 caracteres)</label>
+            <input type="password" id="reg-password" placeholder="••••••••" minlength="6" required />
+          </div>
+
+          <button type="submit" id="btn-register-submit" class="btn-gold">Registrar cuenta</button>
+
+          <div class="divider"><span>o regístrate rápido con</span></div>
+
+          <button type="button" id="btn-google-register" class="btn-google">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            <span>Registrarse con Google</span>
+          </button>
+        </form>
+
+        <p id="auth-message" class="auth-message" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- PANEL PRINCIPAL POST-LOGIN -->
+  <section id="dashboard-view" class="dashboard-layout hidden">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="brand-dot"></span>
+        <h1>Portal Operativo</h1>
+      </div>
+      <div class="topbar-user">
+        <img id="user-avatar" class="user-avatar hidden" alt="Foto de perfil" />
+        <div class="user-meta">
+          <span id="user-name-display" class="user-name">Usuario</span>
+          <span id="user-role-display" class="user-role">Rol: usuario</span>
+        </div>
+        <button id="btn-logout" class="btn-outline" type="button">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <div class="dashboard-content">
+      <div class="welcome-card">
+        <h2>Bienvenido, <span id="welcome-name">Usuario</span></h2>
+        <p id="welcome-email">Sesión iniciada correctamente en proyecto-ad-3a6c2.</p>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
