@@ -47,6 +47,17 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
 
 export { app, analytics, auth, db, storage };
 
+function setVisible(el, visible, displayValue = "block") {
+  if (!el) return;
+  if (visible) {
+    el.classList.remove("hidden");
+    el.style.display = displayValue;
+  } else {
+    el.classList.add("hidden");
+    el.style.display = "none";
+  }
+}
+
 function traducirErrorAuth(code) {
   const errores = {
     "auth/email-already-in-use": "Este correo ya está registrado. Inicia sesión o entra con Google.",
@@ -119,6 +130,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const welcomeEmail = document.getElementById("welcome-email");
   const btnLogout = document.getElementById("btn-logout");
 
+  // Estado inicial limpio
+  setVisible(formLogin, true, "flex");
+  setVisible(formRegister, false, "flex");
+  setVisible(dashboardView, false, "flex");
+  setVisible(authView, true, "grid");
+  setVisible(userAvatar, false, "block");
+
   let introCerrada = false;
 
   function cerrarSplash() {
@@ -128,7 +146,7 @@ document.addEventListener("DOMContentLoaded", () => {
     progressPercent.textContent = "100%";
     splashScreen.classList.add("fade-out");
     setTimeout(() => {
-      splashScreen.classList.add("hidden");
+      setVisible(splashScreen, false, "flex");
     }, 600);
   }
 
@@ -149,6 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }, 150);
 
   splashVideo.addEventListener("ended", cerrarSplash);
+  splashVideo.addEventListener("error", cerrarSplash);
   btnSkipIntro.addEventListener("click", cerrarSplash);
   setTimeout(cerrarSplash, 10500);
 
@@ -162,15 +181,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (modo === "login") {
       tabLogin.classList.add("active");
       tabRegister.classList.remove("active");
-      formLogin.classList.remove("hidden");
-      formRegister.classList.add("hidden");
+      setVisible(formLogin, true, "flex");
+      setVisible(formRegister, false, "flex");
       authTitle.textContent = "Iniciar Sesión";
       authSubtitle.textContent = "Ingresa tus credenciales para acceder al sistema.";
     } else {
       tabRegister.classList.add("active");
       tabLogin.classList.remove("active");
-      formRegister.classList.remove("hidden");
-      formLogin.classList.add("hidden");
+      setVisible(formRegister, true, "flex");
+      setVisible(formLogin, false, "flex");
       authTitle.textContent = "Crear Cuenta";
       authSubtitle.textContent = "Regístrate con tu correo o usa tu cuenta de Google.";
     }
@@ -255,16 +274,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (user.photoURL) {
         userAvatar.src = user.photoURL;
-        userAvatar.classList.remove("hidden");
+        setVisible(userAvatar, true, "block");
       } else {
-        userAvatar.classList.add("hidden");
+        userAvatar.removeAttribute("src");
+        setVisible(userAvatar, false, "block");
       }
 
-      authView.classList.add("hidden");
-      dashboardView.classList.remove("hidden");
+      setVisible(authView, false, "grid");
+      setVisible(dashboardView, true, "flex");
     } else {
-      dashboardView.classList.add("hidden");
-      authView.classList.remove("hidden");
+      setVisible(dashboardView, false, "flex");
+      setVisible(authView, true, "grid");
     }
   });
 
