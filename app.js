@@ -107,6 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const splashVideo = document.getElementById("splash-video");
   const progressFill = document.getElementById("progress-fill");
   const progressPercent = document.getElementById("progress-percent");
+  const progressLabel = document.getElementById("progress-label");
   const btnSkipIntro = document.getElementById("btn-skip-intro");
 
   const authView = document.getElementById("auth-view");
@@ -130,7 +131,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const welcomeEmail = document.getElementById("welcome-email");
   const btnLogout = document.getElementById("btn-logout");
 
-  // Estado inicial limpio
   setVisible(formLogin, true, "flex");
   setVisible(formRegister, false, "flex");
   setVisible(dashboardView, false, "flex");
@@ -138,16 +138,25 @@ document.addEventListener("DOMContentLoaded", () => {
   setVisible(userAvatar, false, "block");
 
   let introCerrada = false;
+  const inicioTiempo = performance.now();
+
+  function actualizarEtiquetaProgreso(pct) {
+    if (!progressLabel) return;
+    if (pct < 40) progressLabel.textContent = "Preparando entorno";
+    else if (pct < 85) progressLabel.textContent = "Conectando servicios";
+    else progressLabel.textContent = "Listo para acceder";
+  }
 
   function cerrarSplash() {
     if (introCerrada) return;
     introCerrada = true;
     progressFill.style.width = "100%";
     progressPercent.textContent = "100%";
+    actualizarEtiquetaProgreso(100);
     splashScreen.classList.add("fade-out");
     setTimeout(() => {
       setVisible(splashScreen, false, "flex");
-    }, 600);
+    }, 650);
   }
 
   const intervaloProgreso = setInterval(() => {
@@ -155,16 +164,23 @@ document.addEventListener("DOMContentLoaded", () => {
       clearInterval(intervaloProgreso);
       return;
     }
-    const duracion = splashVideo.duration || 10;
-    const porcentaje = Math.min(100, Math.round((splashVideo.currentTime / duracion) * 100));
+    const duracionVideo = Number.isFinite(splashVideo.duration) && splashVideo.duration > 0
+      ? splashVideo.duration
+      : 10;
+    const pctVideo = splashVideo.currentTime > 0
+      ? (splashVideo.currentTime / duracionVideo) * 100
+      : ((performance.now() - inicioTiempo) / 10000) * 100;
+
+    const porcentaje = Math.min(100, Math.max(0, Math.round(pctVideo)));
     progressFill.style.width = `${porcentaje}%`;
     progressPercent.textContent = `${porcentaje}%`;
+    actualizarEtiquetaProgreso(porcentaje);
 
     if (porcentaje >= 100) {
       clearInterval(intervaloProgreso);
       cerrarSplash();
     }
-  }, 150);
+  }, 120);
 
   splashVideo.addEventListener("ended", cerrarSplash);
   splashVideo.addEventListener("error", cerrarSplash);
