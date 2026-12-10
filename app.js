@@ -77,76 +77,69 @@ export const MARCAS_PORTAL = [
   "Tomford"
 ];
 
-// Portales de facturación con enlaces exactos e imágenes adjuntas
+// Portales de facturación con sus enlaces y archivos de logo
 export const PORTALES_FACTURACION = [
   {
     id: "costco",
     nombre: "Costco",
     url: "https://www3.costco.com.mx/facturacion?srsltid=AYCX9vIj9oW1nPU5yuF8kEVgwG67u_MLtSJK32p4ENMnYMxfx-CEjxJu",
-    logo: "./image_9f877a.jpg"
+    logo: "./LOGO COSTCO.jpeg"
   },
   {
     id: "walmart",
     nombre: "Walmart",
     url: "https://facturacion-clientes.walmart.com/",
-    logo: "./image_9f8a62.png"
+    logo: "./LOGO WALMART.jpg"
   },
   {
     id: "lacomer",
-    nombre: "La comer",
+    nombre: "La Comer",
     url: "https://www.lacomer.com.mx/emision-cfdiwebangular/#/lacomer",
-    logo: "./image_9f8aa7.png"
+    logo: "./LOGO COMER.jpg"
   },
   {
     id: "soriana",
     nombre: "Soriana",
     url: "https://www.soriana.com/facturacion-login?srsltid=AYCX9vLs48bsy6Z8-G2P4srPVyomtBdcuQ_maM5gOC4HHfOu6ghhcCWj",
-    logo: "./image_9f8b1d.png"
+    logo: "./LOGO SORIANA.jpg"
   },
   {
     id: "liverpool",
     nombre: "Liverpool",
     url: "https://facturacionclientes.liverpool.com.mx/inicio/&uid=liverpool",
-    logo: "./image_9f8ded.png"
+    logo: "./LOGO LIVER.png"
   },
   {
     id: "palacio",
-    nombre: "Palacio de hierro",
+    nombre: "Palacio de Hierro",
     url: "https://palaciodehierro.cfdinova.com.mx/PortalFacturacionPH/",
-    logo: "./image_9f8e41.png"
+    logo: "./LOGO PALACIO.jpg"
   },
   {
     id: "heb",
     nombre: "HEB",
     url: "https://facturacion.heb.com.mx/cli/",
-    logo: "./image_9f8e80.png"
+    logo: "./LOGO HEB.png"
   },
   {
     id: "casaley",
-    nombre: "Casa ley",
+    nombre: "Casa Ley",
     url: "https://aplicaciones.casaley.com.mx/facturacionelectronica/CapturaFacturacion.aspx?AspxAutoDetectCookieSupport=1",
-    logo: "./image_9f8ec5.png"
+    logo: "./LOGO LEY.jpg"
   },
   {
     id: "chedraui",
     nombre: "Chedraui",
     url: "https://www.chedraui.com.mx/www3.costco.com.mx/facturacion?_q=www3.costco.com.mx%2Ffacturacion&map=ft%2Cft&srsltid=AY6E963uAFzB2IeLJeFs5HyS_vhmMC-jX9NbUFGXmyrLt0PwNAbXTGBk",
-    logo: "./image_9f8f04.png"
+    logo: "./LOGO CHEDRAUI.jpg"
   },
   {
     id: "citymarket",
     nombre: "City Market",
     url: "https://www.lacomer.com.mx/emision-cfdiwebangular/#/lacomer",
-    logo: "./image_9f9224.png"
+    logo: "./LOGO CITY.jpg"
   }
 ];
-
-function resolverVistaPerfil(rol) {
-  if (rol === "Caunter manager") return "counter";
-  if (rol === "Supervisor") return "supervisor";
-  // Ejecutivo Yello, Administrador General y Administrador Yello entran a la pantalla ejecutiva
-  return "executive";
-}
 
 function normalizarRolRegistro(rolSeleccionado) {
   return ROLES_REGISTRO_PUBLICO.includes(rolSeleccionado)
@@ -174,6 +167,20 @@ function escapeHtml(texto = "") {
     .replaceAll("'", "&#39;");
 }
 
+function formatearMoneda(valor) {
+  const num = Number(valor || 0);
+  return num.toLocaleString("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
+}
+
+function formatearFechaCorta(fechaStr) {
+  if (!fechaStr) return "Sin fecha";
+  const partes = String(fechaStr).split("-");
+  if (partes.length === 3) {
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+  }
+  return fechaStr;
+}
+
 function leerArchivoComoDataUrl(file, maxBytes = 750000) {
   return new Promise((resolve, reject) => {
     if (!file) {
@@ -188,7 +195,7 @@ function leerArchivoComoDataUrl(file, maxBytes = 750000) {
     reader.onload = () =>
       resolve({
         dataUrl: String(reader.result || ""),
-        name: file.name || "archivo",
+        name: file.name || "factura",
         mimeType: file.type || "application/octet-stream"
       });
     reader.onerror = () => reject(new Error("No se pudo leer el archivo seleccionado."));
@@ -196,28 +203,23 @@ function leerArchivoComoDataUrl(file, maxBytes = 750000) {
   });
 }
 
-function formatearMoneda(valor) {
-  const num = Number(valor || 0);
-  return num.toLocaleString("es-MX", { style: "currency", currency: "MXN" });
-}
-
 function construirEnlaceWhatsApp(evento) {
   const telLimpio = String(evento.telefonoContratado || "").replace(/\D/g, "");
   const telefonoConCodigo = telLimpio.length === 10 ? `52${telLimpio}` : telLimpio;
-  const mensaje = [
+  const lineamientos = [
     `*Planeación de Evento — ${evento.marca}*`,
-    `• *Evento:* ${evento.titulo}`,
-    `• *Tienda:* ${evento.tienda}`,
-    `• *Fecha:* ${evento.fecha || "Por confirmar"}`,
-    `• *Precio / Presupuesto:* ${formatearMoneda(evento.precio)}`,
+    `• *Evento:* ${evento.titulo || "Evento"}`,
+    `• *Tienda:* ${evento.tienda || "Por confirmar"}`,
+    `• *Fecha:* ${formatearFechaCorta(evento.fecha)}`,
+    `• *Presupuesto / Precio:* ${formatearMoneda(evento.precio)}`,
     `• *Persona contratada:* ${evento.personaContratada || "N/A"}`,
-    `• *Detalles:* ${evento.notas || "Sin observaciones adicionales"}`
+    `• *Planeación:* ${evento.notas || "Sin detalles"}`
   ].join("\n");
 
   const base = telefonoConCodigo
     ? `https://wa.me/${telefonoConCodigo}?text=`
     : "https://wa.me/?text=";
-  return `${base}${encodeURIComponent(mensaje)}`;
+  return `${base}${encodeURIComponent(lineamientos)}`;
 }
 
 function traducirErrorAuth(code) {
@@ -309,53 +311,51 @@ document.addEventListener("DOMContentLoaded", () => {
   const portalFeedback = document.getElementById("portal-feedback");
   const btnLogout = document.getElementById("btn-logout");
 
-  const viewSupervisor = document.getElementById("view-supervisor");
-  const viewExecutive = document.getElementById("view-executive");
-  const viewCounter = document.getElementById("view-counter");
-
-  const formSupervisorEvent = document.getElementById("form-supervisor-event");
-  const supervisorEventsList = document.getElementById("supervisor-events-list");
-
   const invoicePortalsGrid = document.getElementById("invoice-portals-grid");
-  const executiveEventsList = document.getElementById("executive-events-list");
-  const executiveTicketsList = document.getElementById("executive-tickets-list");
-  const executiveInvoicesList = document.getElementById("executive-invoices-list");
-  const formExecutiveInvoice = document.getElementById("form-executive-invoice");
-  const execEventSelect = document.getElementById("exec-event-select");
+  const brandFilterSelect = document.getElementById("exec-brand-filter");
+  const executiveEventsGrid = document.getElementById("executive-events-grid");
 
-  const formCounterTicket = document.getElementById("form-counter-ticket");
-  const counterTicketsList = document.getElementById("counter-tickets-list");
-  const counterInvoicesList = document.getElementById("counter-invoices-list");
+  const invoiceModal = document.getElementById("invoice-modal");
+  const modalInvoiceTitle = document.getElementById("modal-invoice-title");
+  const modalInvoiceSubtitle = document.getElementById("modal-invoice-subtitle");
+  const btnCloseModal = document.getElementById("btn-close-modal");
+  const formModalInvoice = document.getElementById("form-modal-invoice");
 
   let usuarioActual = null;
-  let rolActual = "Supervisor";
   let eventosCache = [];
   let ticketsCache = [];
   let facturasCache = [];
-  let suscripcionesActivas = [];
+  let eventoSeleccionadoParaFactura = null;
+  let suscripciones = [];
 
   setVisible(formLogin, true, "flex");
   setVisible(formRegister, false, "flex");
   setVisible(dashboardView, false, "flex");
   setVisible(authView, true, "grid");
   setVisible(userAvatar, false, "block");
+  setVisible(invoiceModal, false, "flex");
 
-  // Renderizar tarjetas de portales de facturación
+  // Renderizar tarjetas de portales de facturación con respaldo si no existe el archivo de logo
   if (invoicePortalsGrid) {
     invoicePortalsGrid.innerHTML = PORTALES_FACTURACION.map(
       (portal) => `
-        <div class="portal-tile">
-          <div class="portal-logo-box">
-            <img src="${escapeHtml(portal.logo)}" alt="${escapeHtml(portal.nombre)}" />
+        <article class="portal-card">
+          <div class="portal-logo-wrap">
+            <img
+              src="${escapeHtml(portal.logo)}"
+              alt="${escapeHtml(portal.nombre)}"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <span class="portal-logo-fallback" style="display:none;">${escapeHtml(portal.nombre)}</span>
           </div>
-          <span class="portal-name">${escapeHtml(portal.nombre)}</span>
+          <span class="portal-title">${escapeHtml(portal.nombre)}</span>
           <a
-            class="portal-link-btn"
+            class="btn-facturar"
             href="${escapeHtml(portal.url)}"
             target="_blank"
             rel="noopener noreferrer"
-          >Abrir portal →</a>
-        </div>
+          >Facturar ↗</a>
+        </article>
       `
     ).join("");
   }
@@ -513,436 +513,264 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  function mostrarPantallaPorPerfil(rol) {
-    const vista = resolverVistaPerfil(rol);
-    setVisible(viewSupervisor, vista === "supervisor", "flex");
-    setVisible(viewExecutive, vista === "executive", "flex");
-    setVisible(viewCounter, vista === "counter", "flex");
-
-    if (topbarModuleBadge) {
-      topbarModuleBadge.textContent = rol;
-    }
+  function buscarTicketParaEvento(evento) {
+    return ticketsCache.find(
+      (t) =>
+        String(t.tienda || "").toLowerCase() === String(evento.tienda || "").toLowerCase() ||
+        String(t.marca || "").toLowerCase() === String(evento.marca || "").toLowerCase()
+    );
   }
 
-  function renderSupervisorEvents() {
-    if (!supervisorEventsList) return;
-    if (!eventosCache.length) {
-      supervisorEventsList.innerHTML = `<p class="empty-state">Aún no hay eventos o planeaciones programadas.</p>`;
+  function buscarFacturaParaEvento(evento) {
+    return facturasCache.find((f) => f.eventoId === evento.id);
+  }
+
+  function renderEjecutivoPlaneaciones() {
+    if (!executiveEventsGrid) return;
+    const filtroMarca = brandFilterSelect?.value || "TODAS";
+    const filtrados =
+      filtroMarca === "TODAS"
+        ? eventosCache
+        : eventosCache.filter((ev) => ev.marca === filtroMarca);
+
+    if (!filtrados.length) {
+      executiveEventsGrid.innerHTML = `<p class="empty-state">No hay planeaciones registradas para esta selección.</p>`;
       return;
     }
 
-    supervisorEventsList.innerHTML = eventosCache
-      .map((ev) => {
-        const verificado = ev.estado === "Verificado";
+    executiveEventsGrid.innerHTML = filtrados
+      .map((ev, idx) => {
+        const codigo = ev.codigo || `ELC-${100 + idx}`;
+        const marcaUpper = String(ev.marca || "ESTEE LAUDER").toUpperCase();
+        const estadoTexto = ev.estado === "Verificado" ? "Verificado" : "Enviado";
+        const waUrl = construirEnlaceWhatsApp(ev);
+        const ticket = buscarTicketParaEvento(ev);
+        const factura = buscarFacturaParaEvento(ev);
+        const linkFactura = factura?.archivoDataUrl || factura?.enlaceFactura || "";
+
         return `
-          <div class="record-item">
-            <div class="record-top">
-              <span class="record-title">${escapeHtml(ev.titulo)}</span>
-              <span class="record-badge ${verificado ? "verified" : ""}">${escapeHtml(ev.estado || "Pendiente")}</span>
+          <article class="plan-card" data-event-id="${escapeHtml(ev.id)}">
+            <div class="plan-card-top">
+              <span class="plan-code-badge">${escapeHtml(codigo)} · ${escapeHtml(marcaUpper)}</span>
+              <span class="plan-status-pill">${escapeHtml(estadoTexto)}</span>
             </div>
-            <p class="record-meta">
-              <strong>Marca:</strong> ${escapeHtml(ev.marca)} ·
-              <strong>Tienda:</strong> ${escapeHtml(ev.tienda)} ·
-              <strong>Fecha:</strong> ${escapeHtml(ev.fecha || "N/A")} ·
-              <strong>Precio:</strong> ${escapeHtml(formatearMoneda(ev.precio))}
-            </p>
-            <p class="record-meta">
-              <strong>Contratado:</strong> ${escapeHtml(ev.personaContratada)} (${escapeHtml(ev.telefonoContratado || "Sin teléfono")})
-            </p>
-            <p class="record-notes">${escapeHtml(ev.notas)}</p>
-          </div>
-        `;
-      })
-      .join("");
-  }
 
-  function renderExecutivePanel() {
-    if (execEventSelect) {
-      const valorPrevio = execEventSelect.value;
-      execEventSelect.innerHTML =
-        `<option value="">— Seleccionar evento —</option>` +
-        eventosCache
-          .map(
-            (ev) =>
-              `<option value="${escapeHtml(ev.id)}">${escapeHtml(ev.marca)} — ${escapeHtml(ev.titulo)} (${escapeHtml(ev.tienda)})</option>`
-          )
-          .join("");
-      if (valorPrevio) execEventSelect.value = valorPrevio;
-    }
+            <div>
+              <h4 class="plan-event-title">${escapeHtml(ev.titulo)}</h4>
+              <p class="plan-submeta">
+                ${escapeHtml(formatearFechaCorta(ev.fecha))} · Presupuesto: <strong>${escapeHtml(formatearMoneda(ev.precio))}</strong> · ${escapeHtml(ev.tienda)}
+              </p>
+            </div>
 
-    if (executiveEventsList) {
-      if (!eventosCache.length) {
-        executiveEventsList.innerHTML = `<p class="empty-state">No hay planeaciones subidas por Supervisor.</p>`;
-      } else {
-        executiveEventsList.innerHTML = eventosCache
-          .map((ev) => {
-            const verificado = ev.estado === "Verificado";
-            const waUrl = construirEnlaceWhatsApp(ev);
-            return `
-              <div class="record-item">
-                <div class="record-top">
-                  <span class="record-title">${escapeHtml(ev.titulo)}</span>
-                  <span class="record-badge ${verificado ? "verified" : ""}">${escapeHtml(ev.estado || "Pendiente")}</span>
-                </div>
-                <p class="record-meta">
-                  <strong>Marca:</strong> ${escapeHtml(ev.marca)} ·
-                  <strong>Tienda:</strong> ${escapeHtml(ev.tienda)} ·
-                  <strong>Fecha:</strong> ${escapeHtml(ev.fecha || "N/A")} ·
-                  <strong>Precio:</strong> ${escapeHtml(formatearMoneda(ev.precio))}
+            <div class="plan-box">
+              <span class="plan-box-label">Planeación del Supervisor:</span>
+              <p class="plan-box-text">${escapeHtml(ev.notas)}</p>
+            </div>
+
+            <div class="plan-staff-row">
+              <div>
+                <span class="plan-box-label">Persona Contratada</span>
+                <p class="plan-box-text">
+                  <strong>${escapeHtml(ev.personaContratada || "Sin asignar")}</strong>
+                  ${ev.telefonoContratado ? ` (${escapeHtml(ev.telefonoContratado)})` : ""}
                 </p>
-                <p class="record-meta">
-                  <strong>Persona contratada:</strong> ${escapeHtml(ev.personaContratada)} ·
-                  <strong>WhatsApp:</strong> ${escapeHtml(ev.telefonoContratado || "No capturado")}
-                </p>
-                <p class="record-notes">${escapeHtml(ev.notas)}</p>
-                <div class="record-actions">
-                  ${
-                    !verificado
-                      ? `<button type="button" class="btn-outline btn-verify-event" data-event-id="${escapeHtml(ev.id)}">Verificar planeación</button>`
-                      : ""
-                  }
-                  <a class="btn-whatsapp" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">
-                    Enviar por WhatsApp
-                  </a>
-                </div>
               </div>
-            `;
-          })
-          .join("");
-      }
-    }
+              <a
+                class="btn-wa-plan"
+                href="${escapeHtml(waUrl)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-wa-event-id="${escapeHtml(ev.id)}"
+              >
+                Enviar Planeación
+              </a>
+            </div>
 
-    if (executiveTicketsList) {
-      if (!ticketsCache.length) {
-        executiveTicketsList.innerHTML = `<p class="empty-state">No hay tickets pendientes de Caunter manager.</p>`;
-      } else {
-        executiveTicketsList.innerHTML = ticketsCache
-          .map((t) => {
-            const facturado = t.estado === "Facturado";
-            return `
-              <div class="record-item">
-                <div class="record-top">
-                  <span class="record-title">Ticket #${escapeHtml(t.folio)} — ${escapeHtml(t.marca)}</span>
-                  <span class="record-badge ${facturado ? "verified" : ""}">${escapeHtml(t.estado || "Pendiente")}</span>
-                </div>
-                <p class="record-meta">
-                  <strong>Tienda:</strong> ${escapeHtml(t.tienda)} ·
-                  <strong>Importe:</strong> ${escapeHtml(formatearMoneda(t.monto))} ·
-                  <strong>Por:</strong> ${escapeHtml(t.creadoPorNombre || "Caunter manager")}
-                </p>
-                ${t.notas ? `<p class="record-notes">${escapeHtml(t.notas)}</p>` : ""}
+            <div class="plan-bottom-grid">
+              <div class="plan-subslot">
+                <span class="plan-slot-title">Ticket del Contratado</span>
                 ${
-                  t.archivoDataUrl && String(t.archivoMime || "").startsWith("image/")
-                    ? `<img class="record-preview-img" src="${escapeHtml(t.archivoDataUrl)}" alt="Ticket ${escapeHtml(t.folio)}" />`
-                    : ""
+                  ticket
+                    ? `<div>
+                        <p class="plan-box-text">Ticket #${escapeHtml(ticket.folio)} (${escapeHtml(formatearMoneda(ticket.monto))})</p>
+                        ${
+                          ticket.archivoDataUrl
+                            ? `<a class="btn-download-sm" href="${escapeHtml(ticket.archivoDataUrl)}" download="${escapeHtml(ticket.archivoNombre || `ticket-${ticket.folio}`)}">Descargar</a>`
+                            : `<span class="plan-slot-muted">Sin archivo adjunto</span>`
+                        }
+                      </div>`
+                    : `<span class="plan-slot-muted">Aún no sube ticket</span>`
                 }
-                <div class="record-actions">
-                  ${
-                    t.archivoDataUrl
-                      ? `<a class="btn-outline" href="${escapeHtml(t.archivoDataUrl)}" download="${escapeHtml(t.archivoNombre || `ticket-${t.folio}`)}">Descargar ticket</a>`
-                      : ""
-                  }
-                  <button type="button" class="btn-outline btn-use-ticket" data-ticket-id="${escapeHtml(t.id)}">
-                    Tomar para facturar
-                  </button>
-                </div>
               </div>
-            `;
-          })
-          .join("");
-      }
-    }
 
-    renderInvoicesList(executiveInvoicesList);
-  }
-
-  function renderCounterPanel() {
-    if (counterTicketsList) {
-      const misTickets = usuarioActual
-        ? ticketsCache.filter((t) => t.creadoPorUid === usuarioActual.uid)
-        : ticketsCache;
-
-      if (!misTickets.length) {
-        counterTicketsList.innerHTML = `<p class="empty-state">Todavía no has subido tickets.</p>`;
-      } else {
-        counterTicketsList.innerHTML = misTickets
-          .map((t) => {
-            const facturado = t.estado === "Facturado";
-            return `
-              <div class="record-item">
-                <div class="record-top">
-                  <span class="record-title">Ticket #${escapeHtml(t.folio)} — ${escapeHtml(t.marca)}</span>
-                  <span class="record-badge ${facturado ? "verified" : ""}">${escapeHtml(t.estado || "Enviado a Ejecutivo")}</span>
-                </div>
-                <p class="record-meta">
-                  <strong>Tienda:</strong> ${escapeHtml(t.tienda)} ·
-                  <strong>Importe:</strong> ${escapeHtml(formatearMoneda(t.monto))}
-                </p>
-                ${t.notas ? `<p class="record-notes">${escapeHtml(t.notas)}</p>` : ""}
+              <div class="plan-subslot">
+                <span class="plan-slot-title">Factura para Descarga</span>
+                ${
+                  factura
+                    ? `<div>
+                        <p class="plan-box-text">Folio ${escapeHtml(factura.folio)} · ${escapeHtml(formatearMoneda(factura.monto))}</p>
+                        <div class="record-actions" style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.35rem;">
+                          ${
+                            linkFactura
+                              ? `<a class="btn-download-sm" href="${escapeHtml(linkFactura)}" download="${escapeHtml(factura.archivoNombre || `${factura.folio}.pdf`)}" ${factura.archivoDataUrl ? "" : 'target="_blank" rel="noopener noreferrer"'}>Descargar</a>`
+                              : ""
+                          }
+                          <button type="button" class="btn-outline btn-open-invoice-modal" data-event-id="${escapeHtml(ev.id)}">Actualizar</button>
+                        </div>
+                      </div>`
+                    : `<button type="button" class="btn-upload-invoice btn-open-invoice-modal" data-event-id="${escapeHtml(ev.id)}">
+                        ↑ Subir Factura
+                      </button>`
+                }
               </div>
-            `;
-          })
-          .join("");
-      }
-    }
-
-    renderInvoicesList(counterInvoicesList);
-  }
-
-  function renderInvoicesList(container) {
-    if (!container) return;
-    if (!facturasCache.length) {
-      container.innerHTML = `<p class="empty-state">Aún no hay facturas publicadas para descarga.</p>`;
-      return;
-    }
-
-    container.innerHTML = facturasCache
-      .map((f) => {
-        const hrefDescarga = f.archivoDataUrl || f.enlaceFactura || "";
-        return `
-          <div class="record-item">
-            <div class="record-top">
-              <span class="record-title">Factura ${escapeHtml(f.folio)}</span>
-              <span class="record-badge verified">Disponible</span>
             </div>
-            <p class="record-meta">
-              <strong>Marca:</strong> ${escapeHtml(f.marca || "General")} ·
-              <strong>Tienda:</strong> ${escapeHtml(f.tienda || "General")} ·
-              <strong>Monto:</strong> ${escapeHtml(formatearMoneda(f.monto))}
-            </p>
-            ${
-              hrefDescarga
-                ? `<div class="record-actions">
-                    <a
-                      class="btn-gold"
-                      href="${escapeHtml(hrefDescarga)}"
-                      download="${escapeHtml(f.archivoNombre || `${f.folio}.pdf`)}"
-                      ${f.archivoDataUrl ? "" : 'target="_blank" rel="noopener noreferrer"'}
-                    >
-                      <span>Descargar factura</span>
-                    </a>
-                  </div>`
-                : ""
-            }
-          </div>
+          </article>
         `;
       })
       .join("");
   }
 
-  function iniciarEscuchasFirestore() {
-    limpiarEscuchasFirestore();
+  brandFilterSelect?.addEventListener("change", renderEjecutivoPlaneaciones);
 
-    const qEventos = query(collection(db, "eventos_planeacion"), orderBy("creadoEn", "desc"));
-    const qTickets = query(collection(db, "tickets_counter"), orderBy("creadoEn", "desc"));
-    const qFacturas = query(collection(db, "facturas_emitidas"), orderBy("creadoEn", "desc"));
+  // Al enviar por WhatsApp, marcamos la planeación como Verificada si aún está pendiente
+  executiveEventsGrid?.addEventListener("click", async (e) => {
+    const waLink = e.target.closest("[data-wa-event-id]");
+    if (waLink) {
+      const eventId = waLink.dataset.waEventId;
+      const evento = eventosCache.find((item) => item.id === eventId);
+      if (evento && evento.estado !== "Verificado") {
+        try {
+          await updateDoc(doc(db, "eventos_planeacion", eventId), {
+            estado: "Verificado",
+            verificadoPor: usuarioActual?.email || "Ejecutivo",
+            verificadoEn: serverTimestamp()
+          });
+        } catch (err) {
+          console.error("No se pudo marcar como verificado:", err);
+        }
+      }
+      return;
+    }
 
-    suscripcionesActivas.push(
+    const btnModal = e.target.closest(".btn-open-invoice-modal");
+    if (btnModal) {
+      const eventId = btnModal.dataset.eventId;
+      const evento = eventosCache.find((item) => item.id === eventId);
+      if (!evento) return;
+
+      eventoSeleccionadoParaFactura = evento;
+      modalInvoiceSubtitle.textContent = `${evento.marca} — ${evento.titulo} (${evento.tienda})`;
+      document.getElementById("modal-folio").value = `FAC-${Date.now().toString().slice(-5)}`;
+      document.getElementById("modal-amount").value = evento.precio || "";
+      document.getElementById("modal-url").value = "";
+      document.getElementById("modal-file").value = "";
+      setVisible(invoiceModal, true, "flex");
+    }
+  });
+
+  btnCloseModal?.addEventListener("click", () => {
+    eventoSeleccionadoParaFactura = null;
+    setVisible(invoiceModal, false, "flex");
+  });
+
+  formModalInvoice?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!usuarioActual || !eventoSeleccionadoParaFactura) return;
+
+    const btnSubmit = document.getElementById("btn-submit-modal-invoice");
+    btnSubmit.disabled = true;
+
+    try {
+      const fileInput = document.getElementById("modal-file");
+      const archivo = await leerArchivoComoDataUrl(fileInput?.files?.[0]);
+      const enlaceUrl = document.getElementById("modal-url").value.trim();
+
+      if (!archivo.dataUrl && !enlaceUrl) {
+        throw new Error("Adjunta un archivo de factura o ingresa un enlace directo.");
+      }
+
+      await addDoc(collection(db, "facturas_emitidas"), {
+        eventoId: eventoSeleccionadoParaFactura.id,
+        marca: eventoSeleccionadoParaFactura.marca,
+        tienda: eventoSeleccionadoParaFactura.tienda,
+        folio: document.getElementById("modal-folio").value.trim(),
+        monto: Number(document.getElementById("modal-amount").value || 0),
+        archivoDataUrl: archivo.dataUrl,
+        archivoNombre: archivo.name,
+        enlaceFactura: enlaceUrl,
+        emitidaPor: usuarioActual.displayName || usuarioActual.email,
+        creadoEn: serverTimestamp()
+      });
+
+      eventoSeleccionadoParaFactura = null;
+      setVisible(invoiceModal, false, "flex");
+      mostrarAvisoPortal("Factura subida y habilitada para descarga.", "success");
+    } catch (err) {
+      console.error("Error al subir factura:", err);
+      mostrarAvisoPortal(err.message || "No se pudo subir la factura.", "error");
+    } finally {
+      btnSubmit.disabled = false;
+    }
+  });
+
+  function iniciarEscuchasEjecutivo() {
+    limpiarEscuchas();
+
+    suscripciones.push(
       onSnapshot(
-        qEventos,
+        query(collection(db, "eventos_planeacion"), orderBy("creadoEn", "desc")),
         (snap) => {
           eventosCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderSupervisorEvents();
-          renderExecutivePanel();
+          renderEjecutivoPlaneaciones();
         },
-        (err) => console.error("Error escuchando eventos:", err)
+        (err) => console.error("Error escuchando planeaciones:", err)
       )
     );
 
-    suscripcionesActivas.push(
+    suscripciones.push(
       onSnapshot(
-        qTickets,
+        query(collection(db, "tickets_counter"), orderBy("creadoEn", "desc")),
         (snap) => {
           ticketsCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderExecutivePanel();
-          renderCounterPanel();
+          renderEjecutivoPlaneaciones();
         },
         (err) => console.error("Error escuchando tickets:", err)
       )
     );
 
-    suscripcionesActivas.push(
+    suscripciones.push(
       onSnapshot(
-        qFacturas,
+        query(collection(db, "facturas_emitidas"), orderBy("creadoEn", "desc")),
         (snap) => {
           facturasCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderExecutivePanel();
-          renderCounterPanel();
+          renderEjecutivoPlaneaciones();
         },
         (err) => console.error("Error escuchando facturas:", err)
       )
     );
   }
 
-  function limpiarEscuchasFirestore() {
-    suscripcionesActivas.forEach((unsub) => {
+  function limpiarEscuchas() {
+    suscripciones.forEach((unsub) => {
       if (typeof unsub === "function") unsub();
     });
-    suscripcionesActivas = [];
+    suscripciones = [];
   }
-
-  // Guardar planeación y evento (Supervisor)
-  formSupervisorEvent?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!usuarioActual) return;
-
-    const btn = document.getElementById("btn-save-event");
-    btn.disabled = true;
-
-    try {
-      const nuevoEvento = {
-        marca: document.getElementById("sup-brand").value,
-        tienda: document.getElementById("sup-store").value,
-        titulo: document.getElementById("sup-event-title").value.trim(),
-        fecha: document.getElementById("sup-event-date").value,
-        precio: Number(document.getElementById("sup-price").value || 0),
-        personaContratada: document.getElementById("sup-staff-name").value.trim(),
-        telefonoContratado: document.getElementById("sup-staff-phone").value.trim(),
-        notas: document.getElementById("sup-plan-notes").value.trim(),
-        estado: "Pendiente verificación",
-        creadoPorUid: usuarioActual.uid,
-        creadoPorNombre: usuarioActual.displayName || usuarioActual.email,
-        creadoEn: serverTimestamp()
-      };
-
-      await addDoc(collection(db, "eventos_planeacion"), nuevoEvento);
-      formSupervisorEvent.reset();
-      mostrarAvisoPortal("Planeación y evento guardados correctamente.", "success");
-    } catch (err) {
-      console.error("Error al guardar evento:", err);
-      mostrarAvisoPortal(err.message || "No se pudo guardar el evento.", "error");
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  // Acciones del Ejecutivo en lista de eventos y tickets
-  executiveEventsList?.addEventListener("click", async (e) => {
-    const btnVerify = e.target.closest(".btn-verify-event");
-    if (!btnVerify) return;
-    const eventId = btnVerify.dataset.eventId;
-    if (!eventId) return;
-
-    btnVerify.disabled = true;
-    try {
-      await updateDoc(doc(db, "eventos_planeacion", eventId), {
-        estado: "Verificado",
-        verificadoPor: usuarioActual?.email || "Ejecutivo",
-        verificadoEn: serverTimestamp()
-      });
-      mostrarAvisoPortal("Planeación marcada como verificada.", "success");
-    } catch (err) {
-      console.error("Error al verificar planeación:", err);
-      mostrarAvisoPortal("No se pudo actualizar la verificación.", "error");
-      btnVerify.disabled = false;
-    }
-  });
-
-  executiveTicketsList?.addEventListener("click", (e) => {
-    const btnTomar = e.target.closest(".btn-use-ticket");
-    if (!btnTomar) return;
-    const ticket = ticketsCache.find((item) => item.id === btnTomar.dataset.ticketId);
-    if (!ticket) return;
-
-    const folioInput = document.getElementById("exec-folio");
-    const amountInput = document.getElementById("exec-amount");
-    if (folioInput) folioInput.value = `FAC-${ticket.folio}`;
-    if (amountInput) amountInput.value = ticket.monto || "";
-    mostrarAvisoPortal(`Datos del ticket #${ticket.folio} cargados en el formulario de factura.`, "success");
-  });
-
-  // Publicar factura para descarga (Ejecutivo)
-  formExecutiveInvoice?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!usuarioActual) return;
-
-    const btn = document.getElementById("btn-upload-invoice");
-    btn.disabled = true;
-
-    try {
-      const fileInput = document.getElementById("exec-file-input");
-      const archivoLeido = await leerArchivoComoDataUrl(fileInput?.files?.[0]);
-      const enlaceManual = document.getElementById("exec-invoice-url").value.trim();
-
-      if (!archivoLeido.dataUrl && !enlaceManual) {
-        throw new Error("Adjunta un archivo de factura o ingresa un enlace de descarga.");
-      }
-
-      const eventoVinculado = eventosCache.find((ev) => ev.id === execEventSelect?.value);
-
-      await addDoc(collection(db, "facturas_emitidas"), {
-        folio: document.getElementById("exec-folio").value.trim(),
-        monto: Number(document.getElementById("exec-amount").value || 0),
-        marca: eventoVinculado?.marca || "Estee Lauder",
-        tienda: eventoVinculado?.tienda || "General",
-        eventoId: eventoVinculado?.id || "",
-        archivoDataUrl: archivoLeido.dataUrl,
-        archivoNombre: archivoLeido.name,
-        enlaceFactura: enlaceManual,
-        emitidaPor: usuarioActual.displayName || usuarioActual.email,
-        creadoEn: serverTimestamp()
-      });
-
-      formExecutiveInvoice.reset();
-      mostrarAvisoPortal("Factura publicada y lista para descarga.", "success");
-    } catch (err) {
-      console.error("Error al publicar factura:", err);
-      mostrarAvisoPortal(err.message || "No se pudo publicar la factura.", "error");
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  // Subir ticket para que el Ejecutivo haga la factura (Caunter manager)
-  formCounterTicket?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!usuarioActual) return;
-
-    const btn = document.getElementById("btn-submit-ticket");
-    btn.disabled = true;
-
-    try {
-      const fileInput = document.getElementById("cm-ticket-file");
-      const archivoLeido = await leerArchivoComoDataUrl(fileInput?.files?.[0]);
-
-      await addDoc(collection(db, "tickets_counter"), {
-        marca: document.getElementById("cm-brand").value,
-        tienda: document.getElementById("cm-store").value,
-        folio: document.getElementById("cm-ticket-folio").value.trim(),
-        monto: Number(document.getElementById("cm-ticket-amount").value || 0),
-        notas: document.getElementById("cm-ticket-notes").value.trim(),
-        archivoDataUrl: archivoLeido.dataUrl,
-        archivoNombre: archivoLeido.name,
-        archivoMime: archivoLeido.mimeType,
-        estado: "Enviado a Ejecutivo",
-        creadoPorUid: usuarioActual.uid,
-        creadoPorNombre: usuarioActual.displayName || usuarioActual.email,
-        creadoEn: serverTimestamp()
-      });
-
-      formCounterTicket.reset();
-      mostrarAvisoPortal("Ticket enviado al Ejecutivo para facturación.", "success");
-    } catch (err) {
-      console.error("Error al subir ticket:", err);
-      mostrarAvisoPortal(err.message || "No se pudo enviar el ticket.", "error");
-    } finally {
-      btn.disabled = false;
-    }
-  });
 
   onAuthStateChanged(auth, async (user) => {
     if (user) {
       usuarioActual = user;
       const perfil = await sincronizarPerfilUsuario(user);
       const nombreFinal = perfil.nombre || user.displayName || user.email;
-      rolActual = ROLES_SISTEMA.includes(perfil.rol) ? perfil.rol : "Supervisor";
+      const rolActivo = ROLES_SISTEMA.includes(perfil.rol) ? perfil.rol : "Ejecutivo Yello";
 
       userNameDisplay.textContent = nombreFinal;
-      userRoleDisplay.textContent = `Perfil: ${rolActual}`;
+      userRoleDisplay.textContent = `Perfil: ${rolActivo}`;
+      if (topbarModuleBadge) topbarModuleBadge.textContent = rolActivo;
       welcomeName.textContent = nombreFinal;
       welcomeEmail.textContent = `Sesión iniciada como ${user.email}`;
       if (welcomeRoleDetail) {
-        welcomeRoleDetail.textContent = `Perfil activo: ${rolActual}`;
+        welcomeRoleDetail.textContent = `Perfil activo: ${rolActivo}`;
       }
 
       if (user.photoURL) {
@@ -953,14 +781,12 @@ document.addEventListener("DOMContentLoaded", () => {
         setVisible(userAvatar, false, "block");
       }
 
-      mostrarPantallaPorPerfil(rolActual);
-      iniciarEscuchasFirestore();
-
+      iniciarEscuchasEjecutivo();
       setVisible(authView, false, "grid");
       setVisible(dashboardView, true, "flex");
     } else {
       usuarioActual = null;
-      limpiarEscuchasFirestore();
+      limpiarEscuchas();
       setVisible(dashboardView, false, "flex");
       setVisible(authView, true, "grid");
     }
