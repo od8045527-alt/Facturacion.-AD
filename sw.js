@@ -1,19 +1,9 @@
-const CACHE_NAME = "facturacion-ad-cache-v6";
+const CACHE_NAME = "facturacion-ad-cache-v8";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
-  "./app.js",
-  "./image_9f877a.jpg",
-  "./image_9f8a62.png",
-  "./image_9f8aa7.png",
-  "./image_9f8b1d.png",
-  "./image_9f8ded.png",
-  "./image_9f8e41.png",
-  "./image_9f8e80.png",
-  "./image_9f8ec5.png",
-  "./image_9f8f04.png",
-  "./image_9f9224.png"
+  "./app.js"
 ];
 
 self.addEventListener("install", (event) => {
