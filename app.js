@@ -27,7 +27,7 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-// Configuración del nuevo proyecto Firebase (facturacion-ad)
+// Configuración del proyecto Firebase (facturacion-ad)
 const firebaseConfig = {
   apiKey: "AIzaSyCNVOrP7jQ6-2ko10Cjg4Ifx4UiQtZo9sg",
   authDomain: "facturacion-ad.firebaseapp.com",
@@ -47,6 +47,24 @@ const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
 
 export { app, analytics, auth, db, storage };
+
+// Catálogo completo de perfiles del sistema
+export const ROLES_SISTEMA = [
+  "Supervisor",
+  "Caunter manager",
+  "Ejecutivo Yello",
+  "Administrador General",
+  "Administrador Yello"
+];
+
+// Perfiles permitidos exclusivamente en el registro público
+const ROLES_REGISTRO_PUBLICO = ["Supervisor", "Caunter manager"];
+
+function normalizarRolRegistro(rolSeleccionado) {
+  return ROLES_REGISTRO_PUBLICO.includes(rolSeleccionado)
+    ? rolSeleccionado
+    : "Supervisor";
+}
 
 function setVisible(el, visible, displayValue = "block") {
   if (!el) return;
@@ -74,9 +92,10 @@ function traducirErrorAuth(code) {
   return errores[code] || `Error de autenticación (${code}).`;
 }
 
-async function sincronizarPerfilUsuario(user, nombreManual = "") {
+async function sincronizarPerfilUsuario(user, { nombreManual = "", rolRegistro = null } = {}) {
   const userRef = doc(db, "usuarios", user.uid);
   const snap = await getDoc(userRef);
+  const rolSeguroRegistro = normalizarRolRegistro(rolRegistro);
 
   if (!snap.exists()) {
     const nuevoPerfil = {
@@ -84,7 +103,7 @@ async function sincronizarPerfilUsuario(user, nombreManual = "") {
       nombre: nombreManual || user.displayName || "Usuario",
       email: user.email,
       fotoURL: user.photoURL || "",
-      rol: "usuario",
+      rol: rolSeguroRegistro,
       proveedor: user.providerData[0]?.providerId || "password",
       creadoEn: serverTimestamp(),
       ultimoAcceso: serverTimestamp()
@@ -93,15 +112,25 @@ async function sincronizarPerfilUsuario(user, nombreManual = "") {
     return nuevoPerfil;
   }
 
+  const datosActuales = snap.data();
+  const rolExistente = ROLES_SISTEMA.includes(datosActuales.rol)
+    ? datosActuales.rol
+    : rolSeguroRegistro;
+
   await setDoc(
     userRef,
     {
+      rol: rolExistente,
       ultimoAcceso: serverTimestamp(),
-      fotoURL: user.photoURL || snap.data().fotoURL || ""
+      fotoURL: user.photoURL || datosActuales.fotoURL || ""
     },
     { merge: true }
   );
-  return snap.data();
+
+  return {
+    ...datosActuales,
+    rol: rolExistente
+  };
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -119,6 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const tabRegister = document.getElementById("tab-register");
   const formLogin = document.getElementById("form-login");
   const formRegister = document.getElementById("form-register");
+  const regRoleSelect = document.getElementById("reg-role");
   const authTitle = document.getElementById("auth-title");
   const authSubtitle = document.getElementById("auth-subtitle");
   const authMessage = document.getElementById("auth-message");
@@ -131,6 +161,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const userRoleDisplay = document.getElementById("user-role-display");
   const welcomeName = document.getElementById("welcome-name");
   const welcomeEmail = document.getElementById("welcome-email");
+  const welcomeRoleDetail = document.getElementById("welcome-role-detail");
   const btnLogout = document.getElementById("btn-logout");
 
   setVisible(formLogin, true, "flex");
@@ -209,21 +240,23 @@ document.addEventListener("DOMContentLoaded", () => {
       setVisible(formRegister, true, "flex");
       setVisible(formLogin, false, "flex");
       authTitle.textContent = "Crear Cuenta";
-      authSubtitle.textContent = "Regístrate con tu correo o usa tu cuenta de Google.";
+      authSubtitle.textContent = "Regístrate como Supervisor o Caunter manager.";
     }
   }
 
   tabLogin.addEventListener("click", () => activarModo("login"));
   tabRegister.addEventListener("click", () => activarModo("register"));
 
-  async function manejarAccesoGoogle() {
+  async function manejarAccesoGoogle(esRegistro = false) {
     btnGoogleLogin.disabled = true;
     btnGoogleRegister.disabled = true;
     mostrarMensaje("Conectando con Google...", "success");
 
+    const rolElegido = esRegistro ? normalizarRolRegistro(regRoleSelect?.value) : "Supervisor";
+
     try {
       const resultado = await signInWithPopup(auth, googleProvider);
-      await sincronizarPerfilUsuario(resultado.user);
+      await sincronizarPerfilUsuario(resultado.user, { rolRegistro: rolElegido });
       mostrarMensaje("Acceso concedido con Google.", "success");
     } catch (error) {
       console.error("Error Google Auth:", error);
@@ -234,8 +267,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  btnGoogleLogin.addEventListener("click", manejarAccesoGoogle);
-  btnGoogleRegister.addEventListener("click", manejarAccesoGoogle);
+  btnGoogleLogin.addEventListener("click", () => manejarAccesoGoogle(false));
+  btnGoogleRegister.addEventListener("click", () => manejarAccesoGoogle(true));
 
   formLogin.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -260,6 +293,7 @@ document.addEventListener("DOMContentLoaded", () => {
   formRegister.addEventListener("submit", async (e) => {
     e.preventDefault();
     const nombre = document.getElementById("reg-name").value.trim();
+    const rolRegistro = normalizarRolRegistro(regRoleSelect?.value);
     const email = document.getElementById("reg-email").value.trim();
     const password = document.getElementById("reg-password").value;
     const btnSubmit = document.getElementById("btn-register-submit");
@@ -270,7 +304,10 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const credencial = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(credencial.user, { displayName: nombre });
-      await sincronizarPerfilUsuario(credencial.user, nombre);
+      await sincronizarPerfilUsuario(credencial.user, {
+        nombreManual: nombre,
+        rolRegistro
+      });
       mostrarMensaje("Cuenta creada. Entrando...", "success");
     } catch (error) {
       console.error("Error Registro:", error);
@@ -284,11 +321,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (user) {
       const perfil = await sincronizarPerfilUsuario(user);
       const nombreFinal = perfil.nombre || user.displayName || user.email;
+      const rolActivo = ROLES_SISTEMA.includes(perfil.rol) ? perfil.rol : "Supervisor";
 
       userNameDisplay.textContent = nombreFinal;
-      userRoleDisplay.textContent = `Rol: ${perfil.rol || "usuario"}`;
+      userRoleDisplay.textContent = `Perfil: ${rolActivo}`;
       welcomeName.textContent = nombreFinal;
       welcomeEmail.textContent = `Sesión iniciada como ${user.email}`;
+      if (welcomeRoleDetail) {
+        welcomeRoleDetail.textContent = `Perfil activo: ${rolActivo}`;
+      }
 
       if (user.photoURL) {
         userAvatar.src = user.photoURL;
