@@ -66,7 +66,10 @@
             <input type="password" id="login-password" placeholder="••••••••" required />
           </div>
 
-          <button type="submit" id="btn-login-submit" class="btn-gold">Iniciar Sesión</button>
+          <button type="submit" id="btn-login-submit" class="btn-gold">
+            <span>Iniciar Sesión</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
 
           <div class="divider"><span>o continúa con</span></div>
 
@@ -90,10 +93,12 @@
 
           <div class="form-group">
             <label for="reg-role">Perfil de registro</label>
-            <select id="reg-role" class="form-select" required>
-              <option value="Supervisor">Supervisor</option>
-              <option value="Caunter manager">Caunter manager</option>
-            </select>
+            <div class="select-wrapper">
+              <select id="reg-role" class="form-select" required>
+                <option value="Supervisor">Supervisor</option>
+                <option value="Caunter manager">Caunter manager</option>
+              </select>
+            </div>
           </div>
 
           <div class="form-group">
@@ -106,7 +111,10 @@
             <input type="password" id="reg-password" placeholder="••••••••" minlength="6" required />
           </div>
 
-          <button type="submit" id="btn-register-submit" class="btn-gold">Registrar cuenta</button>
+          <button type="submit" id="btn-register-submit" class="btn-gold">
+            <span>Registrar cuenta</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
 
           <div class="divider"><span>o regístrate rápido con</span></div>
 
