@@ -27,14 +27,15 @@ if ("serviceWorker" in navigator) {
   });
 }
 
+// Configuración del nuevo proyecto Firebase (facturacion-ad)
 const firebaseConfig = {
-  apiKey: "AIzaSyAk-Y2b1BSXLeDILHVngS7-i1PL10_a6Fw",
-  authDomain: "proyecto-ad-3a6c2.firebaseapp.com",
-  projectId: "proyecto-ad-3a6c2",
-  storageBucket: "proyecto-ad-3a6c2.firebasestorage.app",
-  messagingSenderId: "678982957449",
-  appId: "1:678982957449:web:8390ef299a760633ee4958",
-  measurementId: "G-GZDPT00J58"
+  apiKey: "AIzaSyCNVOrP7jQ6-2ko10Cjg4Ifx4UiQtZo9sg",
+  authDomain: "facturacion-ad.firebaseapp.com",
+  projectId: "facturacion-ad",
+  storageBucket: "facturacion-ad.firebasestorage.app",
+  messagingSenderId: "852427782310",
+  appId: "1:852427782310:web:3c42ade25d8e9db9f01c67",
+  measurementId: "G-MVSZR7KPTS"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -67,7 +68,8 @@ function traducirErrorAuth(code) {
     "auth/user-not-found": "No existe una cuenta registrada con este correo.",
     "auth/wrong-password": "La contraseña ingresada es incorrecta.",
     "auth/popup-closed-by-user": "Se cerró la ventana de Google antes de completar el acceso.",
-    "auth/operation-not-allowed": "Activa el proveedor en Firebase Console > Authentication > Sign-in method."
+    "auth/unauthorized-domain": "Agrega tu dominio en Firebase Console > Authentication > Dominios autorizados.",
+    "auth/operation-not-allowed": "Activa Correo/Contraseña y Google en Firebase Console > Authentication > Sign-in method."
   };
   return errores[code] || `Error de autenticación (${code}).`;
 }
