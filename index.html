@@ -81,11 +81,19 @@
           </button>
         </form>
 
-        <!-- REGISTRO DE USUARIO -->
+        <!-- REGISTRO DE USUARIO (SOLO SUPERVISOR Y CAUNTER MANAGER) -->
         <form id="form-register" class="auth-form hidden" style="display: none;">
           <div class="form-group">
             <label for="reg-name">Nombre completo</label>
             <input type="text" id="reg-name" placeholder="Ej. Angel Delgado" required />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-role">Perfil de registro</label>
+            <select id="reg-role" class="form-select" required>
+              <option value="Supervisor">Supervisor</option>
+              <option value="Caunter manager">Caunter manager</option>
+            </select>
           </div>
 
           <div class="form-group">
@@ -129,7 +137,7 @@
         <img id="user-avatar" class="user-avatar hidden" style="display: none;" alt="" />
         <div class="user-meta">
           <span id="user-name-display" class="user-name">Usuario</span>
-          <span id="user-role-display" class="user-role">Rol: usuario</span>
+          <span id="user-role-display" class="user-role">Perfil: Supervisor</span>
         </div>
         <button id="btn-logout" class="btn-outline" type="button">Cerrar sesión</button>
       </div>
@@ -139,6 +147,7 @@
       <div class="welcome-card">
         <h2>Bienvenido, <span id="welcome-name">Usuario</span></h2>
         <p id="welcome-email">Sesión iniciada correctamente en facturacion-ad.</p>
+        <p id="welcome-role-detail" class="role-caption">Perfil activo: Supervisor</p>
       </div>
     </div>
   </section>
